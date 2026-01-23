@@ -115,6 +115,15 @@ uvicorn app.main:app --port 8000 --reload
 - 支持自定义二级分类
 - 系统会记录您的修正习惯，越用越准确
 
+- 系统会记录您的修正习惯，越用越准确
+
+### 6. 🛡️ 数据安全与备份
+为了防止数据丢失，系统内置了自动化备份机制：
+- **备份策略**：每日自动备份数据库 (`accounting.db`)。
+- **异地灾备**：支持自动同步到 Google Drive (需安装 rclone)。
+- **版本控制**：本地和云端均自动保留最近 **3** 份备份，通过 Shell 脚本自动轮转。
+- **配置方法**：请参考 [backup_guide.md](docs/backup_guide.md) 和 `scripts/backup_to_gdrive.sh`。
+
 ---
 
 ## 🛠 技术架构
