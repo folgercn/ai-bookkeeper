@@ -3,7 +3,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func, and_, delete as sql_delete
 from typing import Optional, List
 from datetime import datetime
-from pydantic import BaseModel
+from pydantic import BaseModel, field_validator
 
 from app.models.database import get_db
 from app.models.tables import User, Expense
@@ -23,6 +23,18 @@ class ExpenseUpdate(BaseModel):
     remark: Optional[str] = None
     is_essential: Optional[int] = None
     linked_asset: Optional[str] = None
+
+    @field_validator('consumer')
+    def validate_consumer(cls, v):
+        if v is None:
+            return None
+        valid_consumers = {"付骏", "付清辰", "吴贤芳", "全家"}
+        # 支持多选，逗号分隔
+        items = [item.strip() for item in v.split(',')]
+        for item in items:
+            if item not in valid_consumers:
+                raise ValueError(f"无效的消费人: {item}，必须在该列表中: {valid_consumers}")
+        return v
 
 @router.get("/summary", response_model=SuccessResponse)
 async def get_expenses_summary(

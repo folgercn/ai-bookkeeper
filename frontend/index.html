@@ -10,6 +10,7 @@
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/custom_consumer.css">
 </head>
 
 <body>
@@ -237,7 +238,16 @@
 
             <div class="input-group">
                 <label class="input-label">消费人</label>
-                <input type="text" id="editConsumer" placeholder="老婆">
+                <label class="input-label">消费人</label>
+                <!-- <input type="text" id="editConsumer" placeholder="老婆"> -->
+                <div id="editConsumerTags" style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <div class="consumer-tag" data-value="付骏" onclick="toggleConsumer(this)">付骏</div>
+                    <div class="consumer-tag" data-value="付清辰" onclick="toggleConsumer(this)">付清辰</div>
+                    <div class="consumer-tag" data-value="吴贤芳" onclick="toggleConsumer(this)">吴贤芳</div>
+                    <div class="consumer-tag" data-value="全家" onclick="toggleConsumer(this)">全家</div>
+                </div>
+                <!-- 隐藏的 input 用于存储最终值，方便逻辑调用（也可直接改 JS） -->
+                <input type="hidden" id="editConsumer">
             </div>
 
             <div class="input-group">

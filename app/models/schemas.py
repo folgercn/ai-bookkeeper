@@ -1,6 +1,6 @@
 from datetime import datetime
 from typing import Optional, List, Literal, Any
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 # --- Record ---
 class RecordRequest(BaseModel):
@@ -21,6 +21,18 @@ class StagingItem(BaseModel):
     linked_asset: Optional[str] = None
     is_duplicate: bool = False
     confidence: float = 1.0
+
+    @field_validator('consumer')
+    def validate_consumer(cls, v):
+        if v is None:
+            return None
+        valid_consumers = {"付骏", "付清辰", "吴贤芳", "全家"}
+        # 支持多选，逗号分隔
+        items = [item.strip() for item in v.split(',')]
+        for item in items:
+            if item not in valid_consumers:
+                raise ValueError(f"无效的消费人: {item}，必须在该列表中: {valid_consumers}")
+        return v
 
 class RecordResponse(BaseModel):
     batch_id: str

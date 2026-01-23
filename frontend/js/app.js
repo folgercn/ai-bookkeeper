@@ -47,6 +47,11 @@ function toggleAuthMode() {
     switchBtn.textContent = isRegisterMode ? '返回登录' : '注册账号';
 }
 
+function toggleConsumer(el) {
+    el.classList.toggle('active');
+}
+window.toggleConsumer = toggleConsumer;
+
 function showApp() {
     document.getElementById('authView').style.display = 'none';
     document.getElementById('appView').style.display = 'block';
@@ -358,7 +363,17 @@ function editExpense(id) {
     document.getElementById('editMainCategory').value = expense.main_category || '';
     document.getElementById('editSubCategory').value = expense.sub_category || '';
     document.getElementById('editPayee').value = expense.payee || '';
-    document.getElementById('editConsumer').value = expense.consumer || '';
+
+    // 初始化消费人标签
+    const consumers = (expense.consumer || '').split(',').map(s => s.trim());
+    document.querySelectorAll('#editConsumerTags .consumer-tag').forEach(tag => {
+        if (consumers.includes(tag.dataset.value)) {
+            tag.classList.add('active');
+        } else {
+            tag.classList.remove('active');
+        }
+    });
+
     document.getElementById('editRemark').value = expense.remark || '';
 
     // 显示对话框
@@ -375,9 +390,13 @@ async function saveEdit() {
         main_category: document.getElementById('editMainCategory').value,
         sub_category: document.getElementById('editSubCategory').value || null,
         payee: document.getElementById('editPayee').value || null,
-        consumer: document.getElementById('editConsumer').value || null,
+        consumer: Array.from(document.querySelectorAll('#editConsumerTags .consumer-tag.active'))
+            .map(el => el.dataset.value)
+            .join(',') || null,
         remark: document.getElementById('editRemark').value || null
     };
+
+    if (!data.consumer) return showToast('请至少选择一个消费人');
 
     try {
         await API.updateExpense(currentEditId, data);
