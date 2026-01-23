@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>进无止境 | 我的跑步这两年</title>
+    <!-- 引入艺术字体 -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;700;900&family=Noto+Sans+SC:wght@300;500;900&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0a0a0c;
+            --accent-cyan: #00f2fe;
+            --accent-purple: #764ba2;
+            --accent-gold: #feca57;
+            --text-main: #ffffff;
+            --text-dim: rgba(255, 255, 255, 0.6);
+            --glass: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'Outfit', 'Noto Sans SC', sans-serif;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* 隐藏滚动条 */
+        ::-webkit-scrollbar {
+            display: none;
+        }
+
+        section {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 24px;
+            position: relative;
+            scroll-snap-align: start;
+        }
+
+        .snap-container {
+            height: 100vh;
+            overflow-y: scroll;
+            scroll-snap-type: y mandatory;
+        }
+
+        /* --- 背景装饰 --- */
+        .bg-glow {
+            position: fixed;
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--accent-purple), transparent 70%);
+            filter: blur(80px);
+            opacity: 0.3;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* --- 动画类 --- */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* --- 封面 --- */
+        #hero {
+            background: linear-gradient(rgba(10, 10, 12, 0.4), var(--bg-color)), url('assets/hero.png');
+            background-size: cover;
+            background-position: center;
+            text-align: center;
+        }
+
+        .hero-content h1 {
+            font-size: 56px;
+            font-weight: 900;
+            letter-spacing: -2px;
+            line-height: 1;
+            margin-bottom: 10px;
+            background: linear-gradient(to bottom, #fff, #888);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-content .subtitle {
+            font-size: 18px;
+            color: var(--accent-cyan);
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            font-weight: 300;
+        }
+
+        .scroll-hint {
+            position: absolute;
+            bottom: 30px;
+            font-size: 12px;
+            color: var(--text-dim);
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+
+            0%,
+            20%,
+            50%,
+            80%,
+            100% {
+                transform: translateY(0);
+            }
+
+            40% {
+                transform: translateY(-10px);
+            }
+
+            60% {
+                transform: translateY(-5px);
+            }
+        }
+
+        /* --- 数据总览 --- */
+        .stat-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .stat-card {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(10px);
+            padding: 30px 20px;
+            border-radius: 24px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 42px;
+            font-weight: 900;
+            color: var(--accent-cyan);
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        /* --- 增长叙事 --- */
+        .content-image-layout {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .feature-img {
+            width: 100%;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .narrative {
+            padding: 0 10px;
+        }
+
+        .narrative h2 {
+            font-size: 28px;
+            margin-bottom: 15px;
+            color: var(--accent-gold);
+        }
+
+        .narrative p {
+            color: var(--text-dim);
+            font-size: 15px;
+            margin-bottom: 15px;
+        }
+
+        .badge-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            background: rgba(254, 202, 87, 0.1);
+            color: var(--accent-gold);
+            padding: 4px 12px;
+            border-radius: 100px;
+            font-size: 12px;
+            border: 1px solid rgba(254, 202, 87, 0.3);
+        }
+
+        /* --- 比赛成就 --- */
+        .achievement-list {
+            list-style: none;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .achievement-item {
+            background: var(--glass);
+            margin-bottom: 12px;
+            padding: 20px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            border-left: 4px solid var(--accent-cyan);
+        }
+
+        .achievement-info h3 {
+            font-size: 16px;
+            margin-bottom: 2px;
+        }
+
+        .achievement-info span {
+            font-size: 13px;
+            color: var(--text-dim);
+        }
+
+        /* --- 底部 --- */
+        #footer {
+            text-align: center;
+            background: linear-gradient(transparent, #000);
+        }
+
+        .finale-title {
+            font-size: 24px;
+            font-weight: 300;
+            margin-bottom: 30px;
+            font-style: italic;
+        }
+
+        .share-btn {
+            background: var(--text-main);
+            color: #000;
+            padding: 16px 40px;
+            border-radius: 100px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 14px;
+            letter-spacing: 1px;
+            transition: 0.3s;
+        }
+
+        /* --- 响应式 --- */
+        @media (max-width: 400px) {
+            .hero-content h1 {
+                font-size: 42px;
+            }
+
+            .stat-value {
+                font-size: 36px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="bg-glow" style="top: 20%; left: -10%;"></div>
+    <div class="bg-glow"
+        style="top: 60%; right: -10%; background: radial-gradient(circle, var(--accent-cyan), transparent 70%); opacity: 0.2;">
+    </div>
+
+    <div class="snap-container">
+        <!-- 第1屏：封面 -->
+        <section id="hero">
+            <div class="hero-content reveal">
+                <div class="subtitle">Runner's Journey</div>
+                <h1>进无止境</h1>
+                <p style="color: var(--text-dim); margin-top: 20px;">2024 - 2025 年度跑步报告</p>
+            </div>
+            <div class="scroll-hint">滑动开启这段旅程 ↓</div>
+        </section>
+
+        <!-- 第2屏：核心数据屏 -->
+        <section id="stats">
+            <div class="reveal">
+                <h2 style="text-align: center; margin-bottom: 40px; font-weight: 300;">这是关于<span
+                        style="color:var(--accent-cyan); font-weight: 900;">2,144公里</span>的故事</h2>
+                <div class="stat-grid">
+                    <div class="stat-card">
+                        <div class="stat-value">2,144</div>
+                        <div class="stat-label">累计里程 (KM)</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">261</div>
+                        <div class="stat-label">跑步记录 (次)</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">251</div>
+                        <div class="stat-label">坚持天数 (天)</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">72%</div>
+                        <div class="stat-label">在深夜奔跑</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 第3屏：成长进步 -->
+        <section id="growth">
+            <div class="content-image-layout reveal">
+                <img src="assets/growth.png" class="feature-img" alt="Growth">
+                <div class="narrative">
+                    <h2>跨越式地进化</h2>
+                    <p>从 2024 年的 775 公里，到 2025 年的 1,370 公里。这不是简单的数字增长，是对意志边界的又一次拓宽。</p>
+                    <div class="badge-row">
+                        <span class="badge">增量 +595 KM</span>
+                        <span class="badge">效率 +76%</span>
+                        <span class="badge">持续突破</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 第4屏：速度与激情 -->
+        <section id="pace">
+            <div class="reveal" style="text-align: center; width: 100%;">
+                <h2 style="margin-bottom: 30px;">速度的质变</h2>
+                <div
+                    style="display: flex; justify-content: center; align-items: baseline; gap: 20px; margin-bottom: 40px;">
+                    <div>
+                        <div style="font-size: 14px; color: var(--text-dim);">2024年初</div>
+                        <div style="font-size: 32px; font-weight: 900;">7'45"</div>
+                    </div>
+                    <div style="font-size: 24px; color: var(--accent-cyan);">→</div>
+                    <div>
+                        <div style="font-size: 14px; color: var(--text-dim);">2025年底</div>
+                        <div style="font-size: 48px; font-weight: 900; color: var(--accent-cyan);">6'45"</div>
+                    </div>
+                </div>
+                <p style="color: var(--text-dim); padding: 0 40px;">每一公里快了整整一分钟。这一分钟，我跑了两年。</p>
+            </div>
+        </section>
+
+        <!-- 第5屏：荣耀时刻 -->
+        <section id="achievements">
+            <div class="content-image-layout reveal">
+                <img src="assets/achievement.png" class="feature-img" alt="Achievements">
+                <div class="narrative">
+                    <h2>荣耀时刻</h2>
+                    <div class="achievement-list">
+                        <div class="achievement-item">
+                            <div class="achievement-info">
+                                <h3>成都全马完赛</h3>
+                                <span>首场全马 42.195KM 达成</span>
+                            </div>
+                        </div>
+                        <div class="achievement-item">
+                            <div class="achievement-info" style="border-left-color: var(--accent-gold);">
+                                <h3>半马 PB 1:59:50</h3>
+                                <span>眉山半马正式跑进两小时</span>
+                            </div>
+                        </div>
+                        <div class="achievement-item">
+                            <div class="achievement-info">
+                                <h3>11 场正式赛事</h3>
+                                <span>1场全马，10场半马</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 第6屏：深夜食堂 -->
+        <section id="night">
+            <div class="content-image-layout reveal">
+                <img src="assets/night.png" class="feature-img" alt="Night running">
+                <div class="narrative">
+                    <h2>独行的夜色</h2>
+                    <p>72% 的奔跑发生在星光下。当整座城市沉入梦乡，只有呼吸声和脚步声在街道回响。</p>
+                    <p style="font-size: 13px; font-style: italic;">“影子是我最忠实的配速员。”</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 第7屏：谢幕 -->
+        <section id="footer">
+            <div class="reveal">
+                <div class="finale-title">每一步都算数<br>每一滴汗都值得</div>
+                <div style="margin-bottom: 40px;">
+                    <p style="font-size: 14px; color: var(--text-dim);">2024.01.05 - 2025.12.28</p>
+                    <p style="font-size: 12px; color: var(--accent-cyan); margin-top: 5px;">#跑步 #自律 #年度总结</p>
+                </div>
+                <a href="#" class="share-btn">分享我的旅程</a>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // 检测进入视图动画
+        const observerOptions = {
+            threshold: 0.2
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.reveal').forEach(el => {
+            observer.observe(el);
+        });
+    </script>
+</body>
+
+</html>

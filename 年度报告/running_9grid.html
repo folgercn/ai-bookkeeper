@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>朋友圈九宫格 | 跑步年度报告</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;700;900&family=Noto+Sans+SC:wght@300;500;900&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0a0c;
+            --accent: #00f2fe;
+            --purple: #764ba2;
+            --gold: #feca57;
+            --text: #ffffff;
+            --dim: rgba(255, 255, 255, 0.6);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #1a1a1c;
+            font-family: 'Outfit', 'Noto Sans SC', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 0;
+        }
+
+        .instructions {
+            color: var(--dim);
+            margin-bottom: 40px;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        /* 模拟朋友圈九宫格的整体容器 */
+        .moments-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            width: 95vw;
+            max-width: 900px;
+            /* 每张图最大300px左右 */
+        }
+
+        /* 每一张独立的“图” (Theme Card) */
+        .theme-card {
+            aspect-ratio: 1 / 1;
+            background-color: var(--bg);
+            position: relative;
+            overflow: hidden;
+            border-radius: 4px;
+            /* 模拟微信图片圆角 */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* 背景图层 */
+        .bg-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            opacity: 0.4;
+            z-index: 0;
+        }
+
+        .content-layer {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+        }
+
+        /* 文字样式 */
+        .title {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            color: var(--accent);
+            margin-bottom: 10px;
+            font-weight: 300;
+        }
+
+        .main-val {
+            font-size: 32px;
+            font-weight: 900;
+            line-height: 1;
+            margin-bottom: 8px;
+            letter-spacing: -1px;
+        }
+
+        .sub-text {
+            font-size: 11px;
+            color: var(--dim);
+            line-height: 1.5;
+            padding: 0 5px;
+        }
+
+        /* 特殊：封面卡片 (Card 1) */
+        .card-cover {
+            background: linear-gradient(135deg, var(--purple), var(--bg));
+        }
+
+        .card-cover .main-val {
+            font-size: 42px;
+            background: linear-gradient(to bottom, #fff, #aaa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* 特殊：重要数据突出 (Card 6 - PB) */
+        .card-highlight {
+            border: 1px solid var(--gold);
+        }
+
+        .card-highlight .main-val {
+            color: var(--gold);
+        }
+
+        /* 响应式调整 */
+        @media (max-width: 600px) {
+            .moments-grid {
+                gap: 4px;
+            }
+
+            .theme-card {
+                padding: 10px;
+            }
+
+            .main-val {
+                font-size: 20px;
+            }
+
+            .title {
+                font-size: 9px;
+                letter-spacing: 1px;
+            }
+
+            .sub-text {
+                font-size: 8px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="instructions">
+        <h2>跑步年度报告 · 朋友圈九宫格</h2>
+        <p>直接对下方 9 个方块进行顺序截图，发朋友圈时按序号排列即可</p>
+    </div>
+
+    <div class="moments-grid">
+
+        <!-- 方块 1: 封面主题 -->
+        <div class="theme-card card-cover">
+            <div class="bg-layer" style="background-image: url('assets/hero.png'); opacity: 0.3;"></div>
+            <div class="content-layer">
+                <div class="title">2024 - 2025</div>
+                <div class="main-val">进无<br>止境</div>
+                <div class="sub-text">跑步这一年的勋章</div>
+            </div>
+        </div>
+
+        <!-- 方块 2: 里程主题 -->
+        <div class="theme-card">
+            <div class="bg-layer" style="background-image: url('assets/data_viz.png'); opacity: 0.2;"></div>
+            <div class="content-layer">
+                <div class="title">TOTAL DISTANCE</div>
+                <div class="main-val" style="color: var(--accent);">2,144 KM</div>
+                <div class="sub-text">跨越了 261 次起跑线<br>步伐连成了回家的路</div>
+            </div>
+        </div>
+
+        <!-- 方块 3: 年度对比 -->
+        <div class="theme-card">
+            <div class="bg-layer" style="background-image: url('assets/growth.png'); opacity: 0.5;"></div>
+            <div class="content-layer">
+                <div class="title">YEAR PROGRESS</div>
+                <div class="main-val">1,370 KM</div>
+                <div class="sub-text">2025 年总量再创新高<br>相比去年增量 +595 KM</div>
+            </div>
+        </div>
+
+        <!-- 方块 4: 配速进化 -->
+        <div class="theme-card">
+            <div class="content-layer">
+                <div class="title">PACE ADVANCE</div>
+                <div class="main-val">6'45"</div>
+                <div class="sub-text">从 7'45" 到 6'45"<br>那是两年来每一秒的坚持</div>
+            </div>
+        </div>
+
+        <!-- 方块 5: 赛事荣誉 -->
+        <div class="theme-card">
+            <div class="bg-layer" style="background-image: url('assets/achievement.png'); opacity: 0.5;"></div>
+            <div class="content-layer">
+                <div class="title">RACE FINISHED</div>
+                <div class="main-val">11 场</div>
+                <div class="sub-text">1 场全马 | 10 场半马<br>每个数字背后都是奖牌</div>
+            </div>
+        </div>
+
+        <!-- 方块 6: 巅峰 PB -->
+        <div class="theme-card card-highlight">
+            <div class="content-layer">
+                <div class="title">PERSONAL BEST</div>
+                <div class="main-val">1:59:50</div>
+                <div class="sub-text">眉山半马 · 破二达成<br>那是心率与速度的共鸣</div>
+            </div>
+        </div>
+
+        <!-- 方块 7: 意志刻度 -->
+        <div class="theme-card">
+            <div class="bg-layer" style="background-image: url('assets/discipline.png'); opacity: 0.5;"></div>
+            <div class="content-layer">
+                <div class="title">CONSISTENCY</div>
+                <div class="main-val">251 天</div>
+                <div class="sub-text">两年来跑过的日子<br>那是对抗平庸的最好证明</div>
+            </div>
+        </div>
+
+        <!-- 方块 8: 深夜英雄 -->
+        <div class="theme-card">
+            <div class="bg-layer" style="background-image: url('assets/night.png'); opacity: 0.5;"></div>
+            <div class="content-layer">
+                <div class="title">NIGHT RUNNER</div>
+                <div class="main-val">72%</div>
+                <div class="sub-text">绝大多数奔跑在星光下<br>深夜的城市只有呼吸声</div>
+            </div>
+        </div>
+
+        <!-- 方块 9: 终章回望 -->
+        <div class="theme-card">
+            <div class="content-layer">
+                <div class="title">FINALE</div>
+                <div class="main-val" style="font-size: 24px;">每一步都算数</div>
+                <div class="sub-text">2024-2025 完美收官<br>2026 跑向下一个远方</div>
+            </div>
+        </div>
+
+    </div>
+
+</body>
+
+</html>

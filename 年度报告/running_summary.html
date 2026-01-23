@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>两年跑步总结 2024-2025</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 420px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 24px;
+            padding: 30px 25px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            color: #333;
+            margin-bottom: 8px;
+        }
+        
+        .header .subtitle {
+            color: #888;
+            font-size: 14px;
+        }
+        
+        .header .emoji-row {
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+        
+        /* 核心数据卡片 */
+        .hero-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .hero-card {
+            background: linear-gradient(135deg, #ff6b6b 0%, #feca57 100%);
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            color: white;
+        }
+        
+        .hero-card.blue {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+        
+        .hero-card .number {
+            font-size: 32px;
+            font-weight: 800;
+            line-height: 1;
+        }
+        
+        .hero-card .unit {
+            font-size: 16px;
+            font-weight: 500;
+        }
+        
+        .hero-card .label {
+            font-size: 13px;
+            opacity: 0.9;
+            margin-top: 5px;
+        }
+        
+        /* 进步对比 */
+        .progress-section {
+            background: #f8f9ff;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .year-compare {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        
+        .year-box {
+            text-align: center;
+            flex: 1;
+        }
+        
+        .year-box .year {
+            font-size: 12px;
+            color: #888;
+        }
+        
+        .year-box .value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #333;
+        }
+        
+        .year-box .desc {
+            font-size: 11px;
+            color: #666;
+        }
+        
+        .arrow-up {
+            font-size: 28px;
+            color: #00c853;
+        }
+        
+        .growth-badge {
+            background: linear-gradient(135deg, #00c853 0%, #7cb342 100%);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        
+        /* 比赛成就 */
+        .race-section {
+            background: #fff5f5;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .race-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .race-item {
+            text-align: center;
+            padding: 12px 8px;
+            background: white;
+            border-radius: 12px;
+        }
+        
+        .race-item .num {
+            font-size: 28px;
+            font-weight: 800;
+            color: #ff6b6b;
+        }
+        
+        .race-item .text {
+            font-size: 11px;
+            color: #666;
+        }
+        
+        .race-list {
+            font-size: 12px;
+            color: #666;
+            line-height: 1.8;
+        }
+        
+        .race-list .highlight {
+            color: #ff6b6b;
+            font-weight: 600;
+        }
+        
+        /* 配速进步 */
+        .pace-section {
+            background: #f0fff4;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .pace-compare {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .pace-box {
+            text-align: center;
+        }
+        
+        .pace-box .time {
+            font-size: 28px;
+            font-weight: 700;
+            color: #00c853;
+        }
+        
+        .pace-box .label {
+            font-size: 12px;
+            color: #666;
+        }
+        
+        .pace-note {
+            text-align: center;
+            font-size: 13px;
+            color: #00c853;
+            font-weight: 500;
+        }
+        
+        /* 坚持力量 */
+        .persist-section {
+            background: #fff8e1;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .persist-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        
+        .persist-item {
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+        }
+        
+        .persist-item .icon {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        
+        .persist-item .value {
+            font-size: 20px;
+            font-weight: 700;
+            color: #ff9800;
+        }
+        
+        .persist-item .text {
+            font-size: 11px;
+            color: #666;
+        }
+        
+        /* 有趣数据 */
+        .fun-section {
+            background: #f3e5f5;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .fun-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 0;
+            border-bottom: 1px dashed #e0e0e0;
+        }
+        
+        .fun-item:last-child {
+            border-bottom: none;
+        }
+        
+        .fun-item .icon {
+            font-size: 24px;
+        }
+        
+        .fun-item .content {
+            flex: 1;
+        }
+        
+        .fun-item .label {
+            font-size: 12px;
+            color: #888;
+        }
+        
+        .fun-item .value {
+            font-size: 15px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        /* 底部签名 */
+        .footer {
+            text-align: center;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px dashed #ddd;
+        }
+        
+        .footer .slogan {
+            font-size: 16px;
+            color: #764ba2;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        
+        .footer .date {
+            font-size: 12px;
+            color: #aaa;
+        }
+        
+        .footer .hashtag {
+            margin-top: 10px;
+            font-size: 11px;
+            color: #888;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="emoji-row">🏃‍♂️ 🏅 💪</div>
+            <h1>我的跑步两年</h1>
+            <div class="subtitle">2024.01 - 2025.12</div>
+        </div>
+        
+        <!-- 核心数据 -->
+        <div class="hero-stats">
+            <div class="hero-card">
+                <div class="number">2144</div>
+                <div class="unit">公里</div>
+                <div class="label">累计里程</div>
+            </div>
+            <div class="hero-card blue">
+                <div class="number">261</div>
+                <div class="unit">次</div>
+                <div class="label">累计跑步</div>
+            </div>
+        </div>
+        
+        <!-- 年度对比进步 -->
+        <div class="progress-section">
+            <div class="section-title">📈 我的进步</div>
+            <div class="year-compare">
+                <div class="year-box">
+                    <div class="year">2024年</div>
+                    <div class="value">775</div>
+                    <div class="desc">公里 / 113次</div>
+                </div>
+                <div class="arrow-up">→</div>
+                <div class="year-box">
+                    <div class="year">2025年</div>
+                    <div class="value">1370</div>
+                    <div class="desc">公里 / 148次</div>
+                </div>
+            </div>
+            <div class="growth-badge">
+                🔥 2025年比2024年多跑 595 公里！
+            </div>
+        </div>
+        
+        <!-- 比赛成就 -->
+        <div class="race-section">
+            <div class="section-title">🏅 比赛成就</div>
+            <div class="race-grid">
+                <div class="race-item">
+                    <div class="num">11</div>
+                    <div class="text">场比赛</div>
+                </div>
+                <div class="race-item">
+                    <div class="num">10</div>
+                    <div class="text">场半马</div>
+                </div>
+                <div class="race-item">
+                    <div class="num">1</div>
+                    <div class="text">场全马</div>
+                </div>
+            </div>
+            <div class="race-list">
+                🎖️ 首马：竹海长宁半马<br>
+                🎖️ 首个全马：<span class="highlight">成都全马 42.72km</span><br>
+                🎖️ 半马PB：眉山半马 <span class="highlight">1:59:50</span>
+            </div>
+        </div>
+        
+        <!-- 配速进步 -->
+        <div class="pace-section">
+            <div class="section-title">⏱️ 配速进步</div>
+            <div class="pace-compare">
+                <div class="pace-box">
+                    <div class="time">7'45"</div>
+                    <div class="label">2024年初配速</div>
+                </div>
+                <div style="font-size: 28px;">→</div>
+                <div class="pace-box">
+                    <div class="time">6'45"</div>
+                    <div class="label">2025年底配速</div>
+                </div>
+            </div>
+            <div class="pace-note">每公里快了整整 1 分钟！🚀</div>
+        </div>
+        
+        <!-- 坚持力量 -->
+        <div class="persist-section">
+            <div class="section-title">💪 坚持的力量</div>
+            <div class="persist-grid">
+                <div class="persist-item">
+                    <div class="icon">📅</div>
+                    <div class="value">251天</div>
+                    <div class="text">跑过的日子</div>
+                </div>
+                <div class="persist-item">
+                    <div class="icon">📊</div>
+                    <div class="value">89公里</div>
+                    <div class="text">月均跑量</div>
+                </div>
+                <div class="persist-item">
+                    <div class="icon">🔥</div>
+                    <div class="value">114次</div>
+                    <div class="text">10km以上长跑</div>
+                </div>
+                <div class="persist-item">
+                    <div class="icon">🌙</div>
+                    <div class="value">72%</div>
+                    <div class="text">夜跑达人</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 有趣数据 -->
+        <div class="fun-section">
+            <div class="section-title">✨ 有趣的数据</div>
+            <div class="fun-item">
+                <div class="icon">🌍</div>
+                <div class="content">
+                    <div class="label">相当于</div>
+                    <div class="value">绕地球赤道 5.35%</div>
+                </div>
+            </div>
+            <div class="fun-item">
+                <div class="icon">🗼</div>
+                <div class="content">
+                    <div class="label">里程相当于</div>
+                    <div class="value">从北京跑到广州</div>
+                </div>
+            </div>
+            <div class="fun-item">
+                <div class="icon">📍</div>
+                <div class="content">
+                    <div class="label">月跑量最高</div>
+                    <div class="value">2025年10月 151公里</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 底部 -->
+        <div class="footer">
+            <div class="slogan">每一步都算数，每一滴汗都值得 ✨</div>
+            <div class="date">2024.01.05 - 2025.12.28</div>
+            <div class="hashtag">#跑步 #马拉松 #坚持的力量 #年度总结</div>
+        </div>
+    </div>
+</body>
+</html>
