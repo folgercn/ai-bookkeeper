@@ -1,5 +1,6 @@
 // 全局状态
-let currentBatchId = null;
+let currentBatchId = null;       // 当前对话/指令针对的批次（用于交互框）
+let pendingBatches = [];         // 所有待确认批次: [{ batch_id, items }, ...]，新增记录会追加而非覆盖
 let currentMode = 'text';
 
 // ----------------- 通用工具 -----------------
@@ -174,8 +175,9 @@ async function handleSubmit() {
 
         try {
             const res = await API.submitRecord('text', content);
+            pendingBatches.push({ batch_id: res.data.batch_id, items: res.data.items });
             currentBatchId = res.data.batch_id;
-            renderStaging(res.data.items);
+            renderStagingFromBatches();
             input.value = '';
         } catch (err) {
             showToast(err.message);
@@ -196,8 +198,9 @@ async function handleSubmit() {
 
         try {
             const res = await API.submitRecord('image', imageData);
+            pendingBatches.push({ batch_id: res.data.batch_id, items: res.data.items });
             currentBatchId = res.data.batch_id;
-            renderStaging(res.data.items);
+            renderStagingFromBatches();
 
             // 清空图片
             imagePreview.style.display = 'none';
@@ -232,14 +235,34 @@ function handleImageUpload(file) {
     reader.readAsDataURL(file);
 }
 
-function renderStaging(items) {
+// 将多批次合并为带 batch_id 的扁平列表并渲染
+function renderStagingFromBatches() {
     const area = document.getElementById('stagingArea');
     const list = document.getElementById('stagingList');
+    const pendingCountEl = document.getElementById('pendingCount');
+    const confirmAllBtn = document.getElementById('confirmAllBtn');
+
+    const flatItems = [];
+    pendingBatches.forEach(({ batch_id, items }) => {
+        (items || []).forEach(item => {
+            flatItems.push({ ...item, batch_id });
+        });
+    });
+
+    const totalPending = flatItems.length;
+    if (pendingCountEl) pendingCountEl.textContent = totalPending;
+    if (confirmAllBtn) confirmAllBtn.style.display = totalPending > 0 ? 'block' : 'none';
+
+    if (totalPending === 0) {
+        area.style.display = 'none';
+        pendingBatches = [];
+        currentBatchId = null;
+        return;
+    }
 
     area.style.display = 'block';
-
-    list.innerHTML = items.map(item => `
-        <div class="staging-item animate-fade-in">
+    list.innerHTML = flatItems.map(item => `
+        <div class="staging-item animate-fade-in" data-batch-id="${item.batch_id}" data-temp-id="${item.temp_id}">
             <div class="staging-header">
                 <span class="staging-amount">¥ ${item.amount.toFixed(2)}</span>
                 <span class="staging-meta">#${item.temp_id}</span>
@@ -251,6 +274,12 @@ function renderStaging(items) {
             ${item.is_duplicate ? '<div style="color: var(--danger); font-size: 11px;">⚠️ 可能重复</div>' : ''}
         </div>
     `).join('');
+}
+
+// 兼容旧调用：单批次渲染（仅在被 interact 返回单批次更新时使用）
+function renderStaging(items) {
+    if (!items || items.length === 0) return renderStagingFromBatches();
+    renderStagingFromBatches();
 }
 
 // ----------------- 设置管理 -----------------
@@ -446,15 +475,27 @@ async function handleInteract() {
 
     try {
         const res = await API.interact(currentBatchId, instr);
-        if (res.data.remaining_pending === 0) {
-            document.getElementById('stagingArea').style.display = 'none';
-            showToast('记账成功并入库');
-            loadData();
-        } else {
-            renderStaging(res.data.items.filter(i => i.status === 'pending').map(i => {
+        const pendingItems = (res.data.items || [])
+            .filter(i => i.status === 'pending')
+            .map(i => {
                 const data = typeof i.data === 'string' ? JSON.parse(i.data) : i.data;
                 return { ...data, temp_id: i.temp_id };
-            }));
+            });
+
+        const idx = pendingBatches.findIndex(b => b.batch_id === currentBatchId);
+        if (idx >= 0) {
+            if (pendingItems.length === 0) {
+                pendingBatches.splice(idx, 1);
+                currentBatchId = pendingBatches.length > 0 ? pendingBatches[pendingBatches.length - 1].batch_id : null;
+            } else {
+                pendingBatches[idx].items = pendingItems;
+            }
+        }
+
+        renderStagingFromBatches();
+        if (res.data.remaining_pending === 0 && idx >= 0) {
+            showToast('本批已全部入库');
+            loadData();
         }
         document.getElementById('interactInput').value = '';
     } catch (err) {
@@ -462,9 +503,9 @@ async function handleInteract() {
     }
 }
 
-// 全部确认
+// 全部确认（确认所有待确认批次）
 async function confirmAll() {
-    if (!currentBatchId) return;
+    if (pendingBatches.length === 0) return;
 
     const btn = document.getElementById('confirmAllBtn');
     const originalText = btn.innerHTML;
@@ -474,9 +515,15 @@ async function confirmAll() {
     updateIcon();
 
     try {
-        const res = await API.interact(currentBatchId, '全部确认');
+        for (const batch of pendingBatches) {
+            await API.interact(batch.batch_id, '全部确认');
+        }
+        pendingBatches = [];
+        currentBatchId = null;
         document.getElementById('stagingArea').style.display = 'none';
-        showToast('✅ 记账成功并入库');
+        const pendingCountEl = document.getElementById('pendingCount');
+        if (pendingCountEl) pendingCountEl.textContent = '0';
+        showToast('✅ 已全部入库');
         loadData();
     } catch (err) {
         showToast(err.message);
