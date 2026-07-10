@@ -13,7 +13,6 @@ from app.services.llm_parser import LLMParser
 from app.services.auditor import Auditor
 from app.services.instruction_parser import InstructionParser
 from app.services.batch_manager import BatchManager
-from app.utils.image import validate_and_resize_image
 
 router = APIRouter(prefix="/record", tags=["record"])
 
@@ -37,12 +36,7 @@ async def post_record(
     user_assets = [a.name for a in asset_result.scalars().all()]
     
     # 2. 调用 LLM 解析
-    if req.type == "text":
-        items = await parser.parse(req.content, user_categories, user_payees=user_payees, user_assets=user_assets, user_id=user.id)
-    else:
-        # 处理图片
-        compressed_b64, mime = validate_and_resize_image(req.content)
-        items = await parser.parse_image(compressed_b64, mime, user_categories, user_payees=user_payees, user_assets=user_assets, user_id=user.id)
+    items = await parser.parse(req.content, user_categories, user_payees=user_payees, user_assets=user_assets, user_id=user.id)
     
     if not items:
         return SuccessResponse(message="未识别到任何消费条目", data={"items": []})

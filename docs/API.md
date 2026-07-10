@@ -43,13 +43,13 @@
 ## 记账接口 (record.py)
 
 ### POST /v1/record
-**功能**：提交记账内容（文字或图片）
+**功能**：提交文字记账内容
 **请求头**：`Authorization: Bearer {api_key}`
 **请求体**：
 ```json
 {
-  "type": "text|image",
-  "content": "string (文字内容或 base64 图片)"
+  "type": "text",
+  "content": "string"
 }
 ```
 **响应**：

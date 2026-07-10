@@ -169,8 +169,8 @@ class ErrorResponse(BaseModel):
 #### `submit_record(type, content, user, db)`
 **功能**：提交记账内容
 **参数**：
-- `type`: 输入类型（text/image）
-- `content`: 内容（文字或 base64 图片）
+- `type`: 输入类型，固定为 `text`
+- `content`: 文字记账内容
 - `user`: 当前用户
 - `db`: 数据库会话
 **流程**：
@@ -259,7 +259,7 @@ class ErrorResponse(BaseModel):
 **功能**：初始化默认分类
 **流程**：
 1. 检查是否已初始化
-2. 批量插入 13 个标准分类
+2. 补齐缺失的默认分类
 3. 提交事务
 
 ---
@@ -270,23 +270,13 @@ class ErrorResponse(BaseModel):
 
 #### `class LLMParser`
 
-##### `parse_text(text, user_id, db)`
+##### `parse(content, user_categories, user_payees, user_assets, user_id)`
 **功能**：解析文字输入
 **流程**：
 1. 获取用户配置（分类、成员、资产）
 2. 构建系统提示词
 3. 调用 OpenRouter API
-4. 解析 JSON 响应
-5. 记录审计日志
-6. 返回解析结果
-
-##### `parse_image(image_base64, user_id, db)`
-**功能**：解析图片输入
-**流程**：
-1. 获取用户配置
-2. 构建包含图片的提示词
-3. 调用 OpenRouter API（vision 模型）
-4. 解析 JSON 响应
+4. 解析受 JSON Schema 约束的响应
 5. 记录审计日志
 6. 返回解析结果
 
@@ -361,7 +351,7 @@ class ErrorResponse(BaseModel):
 **功能**：记录 LLM 交互日志
 **参数**：
 - `user_id`: 用户 ID
-- `input_type`: 输入类型（text/image）
+- `input_type`: 输入类型（text）
 - `input_content`: 输入内容
 - `output`: LLM 输出
 - `db`: 数据库会话

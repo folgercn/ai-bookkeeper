@@ -1,7 +1,6 @@
 // 全局状态
 let currentBatchId = null;       // 当前对话/指令针对的批次（用于交互框）
 let pendingBatches = [];         // 所有待确认批次: [{ batch_id, items }, ...]，新增记录会追加而非覆盖
-let currentMode = 'text';
 
 // ----------------- 通用工具 -----------------
 function showToast(msg) {
@@ -161,78 +160,28 @@ function renderExpenses(items) {
 // 记账提交
 async function handleSubmit() {
     const btn = document.getElementById('submitBtn');
+    const input = document.getElementById('mainInput');
+    const content = input.value.trim();
 
-    // 根据当前模式处理不同的输入
-    if (currentMode === 'text') {
-        const input = document.getElementById('mainInput');
-        const content = input.value.trim();
+    if (!content) return showToast('请输入记账内容');
 
-        if (!content) return showToast('请输入记账内容');
+    btn.disabled = true;
+    btn.innerHTML = '<i class="animate-spin" data-lucide="loader-2"></i> 正在解析...';
+    updateIcon();
 
-        btn.disabled = true;
-        btn.innerHTML = '<i class="animate-spin" data-lucide="loader-2"></i> 正在解析...';
+    try {
+        const res = await API.submitRecord('text', content);
+        pendingBatches.push({ batch_id: res.data.batch_id, items: res.data.items });
+        currentBatchId = res.data.batch_id;
+        renderStagingFromBatches();
+        input.value = '';
+    } catch (err) {
+        showToast(err.message);
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i data-lucide="sparkles"></i> 智能记账';
         updateIcon();
-
-        try {
-            const res = await API.submitRecord('text', content);
-            pendingBatches.push({ batch_id: res.data.batch_id, items: res.data.items });
-            currentBatchId = res.data.batch_id;
-            renderStagingFromBatches();
-            input.value = '';
-        } catch (err) {
-            showToast(err.message);
-        } finally {
-            btn.disabled = false;
-            btn.innerHTML = '<i data-lucide="sparkles"></i> 智能记账';
-            updateIcon();
-        }
-    } else if (currentMode === 'image') {
-        const imagePreview = document.getElementById('imagePreview');
-        const imageData = imagePreview.dataset.imageData;
-
-        if (!imageData) return showToast('请先上传图片');
-
-        btn.disabled = true;
-        btn.innerHTML = '<i class="animate-spin" data-lucide="loader-2"></i> 正在识别...';
-        updateIcon();
-
-        try {
-            const res = await API.submitRecord('image', imageData);
-            pendingBatches.push({ batch_id: res.data.batch_id, items: res.data.items });
-            currentBatchId = res.data.batch_id;
-            renderStagingFromBatches();
-
-            // 清空图片
-            imagePreview.style.display = 'none';
-            imagePreview.src = '';
-            delete imagePreview.dataset.imageData;
-        } catch (err) {
-            showToast(err.message);
-        } finally {
-            btn.disabled = false;
-            btn.innerHTML = '<i data-lucide="sparkles"></i> 智能记账';
-            updateIcon();
-        }
-    } else if (currentMode === 'voice') {
-        showToast('语音功能开发中...');
     }
-}
-
-// 图片上传处理
-function handleImageUpload(file) {
-    if (!file || !file.type.startsWith('image/')) {
-        showToast('请上传图片文件');
-        return;
-    }
-
-    const reader = new FileReader();
-    reader.onload = (e) => {
-        const imagePreview = document.getElementById('imagePreview');
-        imagePreview.src = e.target.result;
-        imagePreview.style.display = 'block';
-        imagePreview.dataset.imageData = e.target.result;
-    };
-    reader.readAsDataURL(file);
 }
 
 // 将多批次合并为带 batch_id 的扁平列表并渲染
@@ -589,29 +538,6 @@ document.addEventListener('DOMContentLoaded', () => {
         };
     }
 
-    // 模式切换
-    document.querySelectorAll('.mode-tab').forEach(tab => {
-        tab.onclick = () => {
-            document.querySelectorAll('.mode-tab').forEach(t => t.classList.remove('active'));
-            tab.classList.add('active');
-            currentMode = tab.dataset.mode;
-
-            // 隐藏所有输入区域
-            document.getElementById('textInputArea').style.display = 'none';
-            document.getElementById('voiceInputArea').style.display = 'none';
-            document.getElementById('imageInputArea').style.display = 'none';
-
-            // 显示当前模式的输入区域
-            if (currentMode === 'text') {
-                document.getElementById('textInputArea').style.display = 'block';
-            } else if (currentMode === 'voice') {
-                document.getElementById('voiceInputArea').style.display = 'block';
-            } else if (currentMode === 'image') {
-                document.getElementById('imageInputArea').style.display = 'block';
-            }
-        };
-    });
-
     // Enter 键支持
     document.getElementById('mainInput').onkeydown = (e) => {
         if (e.key === 'Enter' && e.ctrlKey) handleSubmit();
@@ -620,61 +546,4 @@ document.addEventListener('DOMContentLoaded', () => {
         if (e.key === 'Enter') handleInteract();
     };
 
-    // 图片上传事件绑定
-    const fileInput = document.getElementById('fileInput');
-    const dropZone = document.getElementById('dropZone');
-
-    if (fileInput) {
-        fileInput.onchange = (e) => {
-            const file = e.target.files[0];
-            if (file) handleImageUpload(file);
-        };
-    }
-
-    if (dropZone) {
-        // 点击上传
-        dropZone.onclick = () => {
-            if (fileInput) fileInput.click();
-        };
-
-        // 拖拽上传
-        dropZone.ondragover = (e) => {
-            e.preventDefault();
-            dropZone.style.borderColor = 'var(--primary)';
-        };
-
-        dropZone.ondragleave = (e) => {
-            e.preventDefault();
-            dropZone.style.borderColor = 'var(--border)';
-        };
-
-        dropZone.ondrop = (e) => {
-            e.preventDefault();
-            dropZone.style.borderColor = 'var(--border)';
-            const file = e.dataTransfer.files[0];
-            if (file) handleImageUpload(file);
-        };
-    }
-
-    // 粘贴图片功能
-    document.addEventListener('paste', (e) => {
-        // 只在图片模式下处理粘贴
-        if (currentMode !== 'image') return;
-
-        const items = e.clipboardData?.items;
-        if (!items) return;
-
-        for (let i = 0; i < items.length; i++) {
-            const item = items[i];
-            if (item.type.indexOf('image') !== -1) {
-                e.preventDefault();
-                const file = item.getAsFile();
-                if (file) {
-                    handleImageUpload(file);
-                    showToast('✅ 已粘贴图片');
-                }
-                break;
-            }
-        }
-    });
 });

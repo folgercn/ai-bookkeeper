@@ -4,9 +4,8 @@ from pydantic import BaseModel, Field, field_validator
 
 # --- Record ---
 class RecordRequest(BaseModel):
-    type: Literal["text", "image"]
+    type: Literal["text"]
     content: str = Field(..., min_length=1)
-    mime_type: Optional[str] = None
 
 class StagingItem(BaseModel):
     temp_id: int
