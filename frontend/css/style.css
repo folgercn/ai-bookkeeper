@@ -120,33 +120,6 @@ input:focus, textarea:focus {
     transform: translateY(0);
 }
 
-/* 记账模式切换器 */
-.mode-switch {
-    display: flex;
-    background: #f1f5f9;
-    padding: 4px;
-    border-radius: 12px;
-    margin-bottom: 20px;
-}
-
-.mode-tab {
-    flex: 1;
-    text-align: center;
-    padding: 10px;
-    border-radius: 8px;
-    cursor: pointer;
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--text-muted);
-    transition: all 0.2s;
-}
-
-.mode-tab.active {
-    background: white;
-    color: var(--text-main);
-    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-}
-
 /* 暂存条目 */
 .staging-item {
     border-left: 4px solid var(--primary);

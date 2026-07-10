@@ -93,37 +93,9 @@
         </div>
         <!-- 记账输入区域 -->
         <div class="glass-card animate-fade-in">
-            <div class="mode-switch">
-                <div class="mode-tab active" data-mode="text">文字</div>
-                <div class="mode-tab" data-mode="voice">语音</div>
-                <div class="mode-tab" data-mode="image">图片</div>
-            </div>
-
             <div id="textInputArea">
                 <textarea id="mainInput" placeholder="写下你的消费，例如：昨天下午在星巴克喝了35块钱咖啡..."
                     style="min-height: 120px;"></textarea>
-            </div>
-
-            <div id="voiceInputArea" style="display: none;">
-                <div style="text-align: center; padding: 40px;">
-                    <button id="voiceBtn" class="btn"
-                        style="width: 120px; height: 120px; border-radius: 50%; font-size: 48px;">
-                        🎤
-                    </button>
-                    <p style="margin-top: 20px; color: var(--text-muted);">点击开始录音</p>
-                    <p id="voiceStatus" style="margin-top: 10px; color: var(--primary);"></p>
-                </div>
-            </div>
-
-            <div id="imageInputArea" style="display: none;">
-                <div class="image-upload" id="dropZone"
-                    style="border: 2px dashed var(--border); border-radius: 12px; padding: 30px; text-align: center;">
-                    <i data-lucide="image"
-                        style="width: 48px; height: 48px; color: var(--text-muted); margin-bottom: 12px;"></i>
-                    <p style="color: var(--text-muted);">拖拽截图到这里 或 点击上传</p>
-                    <input type="file" id="fileInput" hidden accept="image/*">
-                    <img id="imagePreview" style="display:none; max-width: 100%; margin-top: 16px; border-radius: 8px;">
-                </div>
             </div>
 
             <button class="btn btn-primary" id="submitBtn" style="width: 100%; margin-top: 20px; height: 48px;">

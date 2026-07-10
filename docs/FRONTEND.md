@@ -8,7 +8,6 @@
 
 ```javascript
 let currentBatchId = null;        // 当前暂存批次 ID
-let currentMode = 'text';         // 当前输入模式：text|voice|image
 let currentPage = 1;              // 当前页码
 let totalPages = 1;               // 总页数
 let filters = {                   // 筛选条件
@@ -74,20 +73,10 @@ let currentEditId = null;         // 当前编辑的账单 ID
 ### `handleSubmit()`
 **功能**：提交记账内容
 **流程**：
-1. 根据 `currentMode` 获取输入内容
-2. 调用 `API.submitRecord()`
+1. 获取文字输入内容
+2. 调用 `API.submitRecord('text', content)`
 3. 保存 `currentBatchId`
 4. 渲染暂存区
-
-### `handleImageUpload(file)`
-**功能**：处理图片上传
-**参数**：
-- `file`: File 对象
-**流程**：
-1. 验证文件类型
-2. 使用 FileReader 读取为 base64
-3. 显示预览
-4. 保存到 `imagePreview.dataset.imageData`
 
 ---
 
@@ -263,18 +252,6 @@ document.getElementById('settingsBtn').onclick = toggleSettings;
 document.getElementById('exportBtn').onclick = () => API.exportCSV();
 document.getElementById('addPayeeBtn').onclick = addPayee;
 document.getElementById('addAssetBtn').onclick = addAsset;
-
-// 图片上传
-document.getElementById('fileInput').onchange = (e) => handleImageUpload(e.target.files[0]);
-document.getElementById('dropZone').onclick = () => fileInput.click();
-
-// 粘贴图片
-document.addEventListener('paste', (e) => {
-    if (currentMode === 'image') {
-        const file = e.clipboardData.items[0].getAsFile();
-        if (file) handleImageUpload(file);
-    }
-});
 ```
 
 ---

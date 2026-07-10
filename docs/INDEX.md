@@ -22,7 +22,7 @@
 │   │   ├── export.py          # 数据导出（CSV）
 │   │   └── config.py          # 配置管理（分类/成员/资产）
 │   ├── services/              # 业务逻辑
-│   │   ├── llm_parser.py     # AI 解析服务（文字/图片）
+│   │   ├── llm_parser.py     # AI 文字解析服务
 │   │   ├── instruction_parser.py  # 对话指令解析
 │   │   └── batch_manager.py       # 暂存批次管理
 │   ├── middleware/            # 中间件
@@ -91,9 +91,9 @@
 - **中间件**：`app/middleware/auth.py` - `verify_api_key()`
 
 ### 智能记账
-- **前端**：`frontend/js/app.js` - `handleSubmit()`, `handleImageUpload()`
+- **前端**：`frontend/js/app.js` - `handleSubmit()`
 - **后端**：`app/routers/record.py` - `submit_record()`
-- **AI 服务**：`app/services/llm_parser.py` - `parse_text()`, `parse_image()`
+- **AI 服务**：`app/services/llm_parser.py` - `parse()`
 
 ### 对话式纠错
 - **前端**：`frontend/js/app.js` - `handleInteract()`, `confirmAll()`

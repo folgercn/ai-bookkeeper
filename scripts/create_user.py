@@ -19,7 +19,8 @@ from sqlalchemy import select
 from passlib.context import CryptContext
 
 from app.config import settings
-from app.models.tables import User, Base
+from app.models.tables import User, Category
+from app.routers.config import DEFAULT_CATEGORIES
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
@@ -72,6 +73,10 @@ async def create_user():
         )
         
         session.add(new_user)
+        session.add_all([
+            Category(user_id=user_id, main_name=main, sub_name=sub, keywords=keywords)
+            for main, sub, keywords in DEFAULT_CATEGORIES
+        ])
         await session.commit()
         
         print()

@@ -11,9 +11,6 @@ sqlalchemy==2.0.25
 # LLM
 httpx==0.26.0
 
-# 图像处理
-Pillow==10.2.0
-
 # 认证
 python-jose[cryptography]==3.3.0
 passlib[bcrypt]==1.7.4
