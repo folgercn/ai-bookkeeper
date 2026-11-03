@@ -25,7 +25,7 @@ async def post_record(
     parser = LLMParser()
     auditor = Auditor(db)
     
-    # 1. 获取用户分类以辅助解析
+    # 1. 获取用户分类与近期历史账单样本以辅助智能分类
     cat_result = await db.execute(select(Category).where(Category.user_id == user.id))
     user_categories = [{"main": c.main_name, "sub": c.sub_name, "keywords": c.keywords} for c in cat_result.scalars().all()]
     
@@ -34,9 +34,34 @@ async def post_record(
 
     asset_result = await db.execute(select(Asset).where(Asset.user_id == user.id))
     user_assets = [a.name for a in asset_result.scalars().all()]
+
+    recent_exp_result = await db.execute(
+        select(Expense)
+        .where(Expense.user_id == user.id)
+        .order_by(Expense.id.desc())
+        .limit(150)
+    )
+    recent_expenses = [
+        {
+            "main_category": e.main_category,
+            "sub_category": e.sub_category,
+            "payee": e.payee,
+            "remark": e.remark,
+            "consumer": e.consumer,
+            "is_essential": e.is_essential,
+        }
+        for e in recent_exp_result.scalars().all()
+    ]
     
-    # 2. 调用 LLM 解析
-    items = await parser.parse(req.content, user_categories, user_payees=user_payees, user_assets=user_assets, user_id=user.id)
+    # 2. 调用 LLM 解析（注入紧凑分类树 + 动态历史相似账单样本）
+    items = await parser.parse(
+        req.content,
+        user_categories,
+        user_payees=user_payees,
+        user_assets=user_assets,
+        recent_expenses=recent_expenses,
+        user_id=user.id,
+    )
     
     if not items:
         return SuccessResponse(message="未识别到任何消费条目", data={"items": []})

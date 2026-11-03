@@ -5,8 +5,8 @@ from typing import Optional
 class Settings(BaseSettings):
     # 应用配置
     APP_NAME: str = "FamilyAccounting"
-    APP_ENV: str = "development"
-    DEBUG: bool = True
+    APP_ENV: str = "production"
+    DEBUG: bool = False
     SECRET_KEY: str = "yoursecretkeyatleast32characterslongforsecurity"
 
     # 数据库
@@ -16,7 +16,7 @@ class Settings(BaseSettings):
     LLM_PROVIDER: str = "openrouter"
     OPENROUTER_API_KEY: str = ""
     OPENROUTER_BASE_URL: str = "https://openrouter.ai/api/v1"
-    OPENROUTER_MODEL: str = "openai/gpt-4o"
+    OPENROUTER_MODEL: str = "google/gemini-3.8-flash"
 
     # 安全配置
     RATE_LIMIT_PER_MINUTE: int = 60
