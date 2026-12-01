@@ -118,7 +118,7 @@ uvicorn app.main:app --port 8000 --reload
 | :--- | :--- | :--- |
 | **后端** | FastAPI (Python) | 异步高性能、内置 Swagger 文档 |
 | **数据库** | SQLite / SQLAlchemy | 轻量化、支持多租户隔离 |
-| **AI 引擎** | OpenRouter (GPT-4o/Claude-3) | 强大的非结构化数据解析能力 |
+| **AI 引擎** | OpenRouter (Gemini 4 Hydrogen) | 强大的非结构化数据解析能力 |
 | **前端** | Vanilla JS + CSS3 | 玻璃拟态设计、原生极速体验 |
 | **自动化** | Background Tasks | 暂存区自动清理、审计日志记录 |
 

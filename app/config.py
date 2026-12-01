@@ -16,7 +16,7 @@ class Settings(BaseSettings):
     LLM_PROVIDER: str = "openrouter"
     OPENROUTER_API_KEY: str = ""
     OPENROUTER_BASE_URL: str = "https://openrouter.ai/api/v1"
-    OPENROUTER_MODEL: str = "google/gemini-3.8-flash"
+    OPENROUTER_MODEL: str = "google/gemini-4-hydrogen"
 
     # 安全配置
     RATE_LIMIT_PER_MINUTE: int = 60
