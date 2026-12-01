@@ -92,15 +92,15 @@ def get_shared_http_client() -> httpx.AsyncClient:
 
 def build_reasoning_options(model_name: Optional[str]) -> Dict[str, Any]:
     """
-    针对带推理能力的 Gemini 系列模型显式压低 reasoning 档位，
-    将结构化记账提取延迟控制在 1~2s，同时避免无意义的思考 Token 消耗。
-    - Gemini 4 系列支持 low / medium / high / xhigh，最低为 low
+    针对带推理能力的 Gemini 系列模型显式配置合适的 reasoning 档位，
+    兼顾复杂口语/多笔混合记账的分类准确度与可控延迟/Token 消耗。
+    - Gemini 4 系列支持 low / medium / high / xhigh，配置为 medium 兼顾智能与响应速度
     - Gemini 3 系列支持 minimal
     - Gemini 2.5 Flash 支持 max_tokens=0 关闭思考
     """
     m = (model_name or "").lower()
     if "gemini-4" in m or any(alias in m for alias in ("gemini-hydrogen", "gemini-carbon", "gemini-neon", "gemini-argon")):
-        return {"reasoning": {"effort": "low"}}
+        return {"reasoning": {"effort": "medium"}}
     if "gemini-3" in m:
         return {"reasoning": {"effort": "minimal"}}
     if "gemini-2.5-flash" in m:
