@@ -27,7 +27,7 @@ def test_build_reasoning_options_gemini_4_family():
         "~google/gemini-hydrogen-latest",
         "GOOGLE/GEMINI-4-HYDROGEN",
     ]:
-        assert build_reasoning_options(model_name) == {"reasoning": {"effort": "low"}}
+        assert build_reasoning_options(model_name) == {"reasoning": {"effort": "medium"}}
 
 
 def test_build_reasoning_options_legacy_gemini_and_other_models():
@@ -95,7 +95,7 @@ async def test_llm_parser_sends_gemini_4_reasoning_payload(monkeypatch):
     assert len(items) == 1
     assert captured["url"] == "/chat/completions"
     assert captured["json"]["model"] == "google/gemini-4-hydrogen"
-    assert captured["json"]["reasoning"] == {"effort": "low"}
+    assert captured["json"]["reasoning"] == {"effort": "medium"}
 
 
 @pytest.mark.asyncio
@@ -157,4 +157,4 @@ async def test_instruction_parser_sends_gemini_4_reasoning_payload(monkeypatch):
     assert actions == [{"type": "modify", "targets": [1], "modifications": {"amount": 50.0}}]
     assert captured["url"] == "/chat/completions"
     assert captured["json"]["model"] == "google/gemini-4-hydrogen"
-    assert captured["json"]["reasoning"] == {"effort": "low"}
+    assert captured["json"]["reasoning"] == {"effort": "medium"}
